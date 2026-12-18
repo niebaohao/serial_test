@@ -1,0 +1,39 @@
+# Python & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime recordings, logs, and generated previews
+records/*
+!records/.gitkeep
+logs/*
+!logs/.gitkeep
+out/
+*.bin
+preview.jpg
+*_preview.png
+scope_*.png
+docs/images/
+
+# Local machine configuration
+configs/connection.yaml
+configs/*.local.yaml
+
+# Local test/debug tooling (kept locally, excluded from GitHub releases)
+tests/
+scripts/run_tests.bat
+
+# OS & editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

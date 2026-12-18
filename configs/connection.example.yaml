@@ -1,0 +1,19 @@
+# Copy to configs/connection.yaml for local machine settings.
+# configs/connection.yaml is gitignored and must not be committed.
+
+udp:
+  # Windows receiver IPv4 address (used by Jetson/Linux aim_bridge).
+  target_host: "192.168.1.100"
+  # UDP telemetry port shared by sender and receiver.
+  port: 9871
+  # Optional listen bind address on Windows.
+  listen_host: "0.0.0.0"
+
+vision:
+  # Absolute or relative path to the Linux vision project root (e.g. visual_inspection_B).
+  # Can also be provided via --project or the RM_VISION_PROJECT environment variable.
+  project_root: "/path/to/visual_inspection_B"
+  # Vision YAML configuration path relative to project_root (read-only).
+  config: "configs/balance1.yaml"
+  # Executable name under <project_root>/build/ or an explicit binary path.
+  binary: "standard_mpc"

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rm-serial-monitor"
+version = "0.1.0"
+description = "Standalone RoboMaster serial UDP telemetry monitor, recorder, and offline analyzer."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+gui = [
+    "numpy>=1.21,<3",
+    "pyqtgraph>=0.12,<0.15",
+    "PyQt5>=5.15,<6",
+    "PyQtWebEngine>=5.15,<6",
+]
+plot = [
+    "numpy>=1.21,<3",
+    "matplotlib>=3.5",
+]
+config = [
+    "PyYAML>=6.0",
+]
+all = [
+    "rm-serial-monitor[gui,plot,config]",
+]
+
+[project.scripts]
+rm-serial-monitor = "serial_monitor.__main__:main"
+rm-serial-bridge = "serial_monitor.integration.aim_bridge:main"
+rm-serial-decode = "serial_monitor.storage.decoder:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+serial_monitor = ["web/*"]
