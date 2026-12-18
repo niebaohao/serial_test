@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Native QtWebEngine window that hosts the existing Serval web GUI.
+"""Native QtWebEngine window that hosts the existing RM Serial Monitor web GUI.
 
 This module implements the desktop part of ``docs/gui-design.md``
 (sections 2, 3 and 8):
@@ -28,7 +28,7 @@ from types import SimpleNamespace
 INSTALL_HINT_LINUX = ('sudo apt install -y python3-pyqt5 python3-pyqtgraph '
                       'python3-pyqt5.qtwebengine')
 INSTALL_HINT_WINDOWS = 'py -3.11 -m pip install -e ".[gui]"'
-DEFAULT_TITLE = 'Serial Monitor · 串口解算台'
+DEFAULT_TITLE = 'RM Serial Monitor · RM 串口监控助手'
 WINDOW_SIZE = (1440, 920)
 WINDOW_MIN_SIZE = (1000, 640)
 REQUEST_TIMEOUT_S = 1800.0
@@ -207,7 +207,7 @@ def ensure_application(argv=None):
         application = _APPLICATION = qt.QApplication(list(argv or sys.argv[:1]))
     elif _APPLICATION is None:
         _APPLICATION = application
-    application.setApplicationName('Serval Scope')
+    application.setApplicationName('RM Serial Monitor')
     return application
 
 
@@ -551,7 +551,7 @@ class NativeHost:
             # The item is owned by QtWebEngine; keep the wrapper referenced
             # until it finished, otherwise the download callback can crash.
             self.downloads.append(download)
-            suggested = download.suggestedFileName() or ('serval_' + _timestamp() + '.bin')
+            suggested = download.suggestedFileName() or ('serial_monitor_' + _timestamp() + '.bin')
             target = records_dir() / suggested
             try:
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -668,7 +668,7 @@ class DesktopSession:
         self.url = f'http://{host}:{port}/'
         self.server_thread = threading.Thread(
             target=self.server.serve_forever, kwargs={'poll_interval': 0.1},
-            name='serval-http', daemon=True)
+            name='serial-monitor-http', daemon=True)
         self.server_thread.start()
 
         qt = self.qt
@@ -700,7 +700,7 @@ class DesktopSession:
         qt = self.qt
         try:
             script = qt.QWebEngineScript()
-            script.setName('serval-desktop-hint')
+            script.setName('rm-serial-monitor-desktop-hint')
             script.setInjectionPoint(qt.QWebEngineScript.DocumentCreation)
             script.setWorldId(qt.QWebEngineScript.MainWorld)
             script.setRunsOnSubFrames(False)

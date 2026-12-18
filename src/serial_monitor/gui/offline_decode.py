@@ -67,7 +67,7 @@ def main(argv=None):
     class DecodeDialog(Qt.QDialog):
         def __init__(self, log):
             super().__init__()
-            self.setWindowTitle('Serval · 离线记录保存与深度解算台')
+            self.setWindowTitle('RM Serial Monitor · 离线记录保存与深度解算台')
             self.resize(1120, 680)
             self.output_dir = None
             self.process = QtCore.QProcess(self)

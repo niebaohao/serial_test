@@ -277,7 +277,7 @@ def main(argv=None):
             state = app.start_udp('0.0.0.0', args.udp, args.source_ip)
             print(f"UDP telemetry: listening on 0.0.0.0:{state['port']}", flush=True)
         url = f'http://127.0.0.1:{args.http_port}'
-        print(f'Serial Monitor | {app.store.source}\nOpen {url}\nCtrl+C to exit.', flush=True)
+        print(f'RM Serial Monitor | {app.store.source}\nOpen {url}\nCtrl+C to exit.', flush=True)
         if args.open:
             webbrowser.open(url)
         httpd.serve_forever(poll_interval=.2)

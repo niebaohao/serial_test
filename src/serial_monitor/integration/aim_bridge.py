@@ -227,7 +227,7 @@ def main(argv=None):
         if not args.no_fps:
             fps_thread = threading.Thread(
                 target=_tail_fps_loop, args=(log, target, args.port, fps_stop),
-                name='serval-fps-tail', daemon=True)
+                name='serial-monitor-fps-tail', daemon=True)
             fps_thread.start()
         print(f'Vision PID={vision.pid}; binary UDP -> {target}:{args.port}; auto_fire={settings["auto_fire"]}', flush=True)
         print(f'Log: {log}', flush=True)

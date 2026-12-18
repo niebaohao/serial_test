@@ -115,7 +115,7 @@
     window.ServalDesktop = { mode: 'desktop-webengine', native: state.available,
       browser: !state.available, transport: 'sse' };
     if (!state.available) return;
-    document.title = 'Serval Scope · 桌面 GUI（无浏览器）';
+    document.title = 'RM Serial Monitor · 桌面 GUI（无浏览器）';
     if (Array.isArray(data.capabilities)) {
       state.capabilities = data.capabilities.filter(item => typeof item === 'string');
     }

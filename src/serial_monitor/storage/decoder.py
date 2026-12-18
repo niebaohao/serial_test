@@ -448,8 +448,9 @@ def plot(tx_rows, rx_rows, out_path, *, unit="deg", report=None, dynamics_path=N
         import matplotlib.pyplot as plt
         from matplotlib.ticker import AutoMinorLocator
     except ImportError:
-        print("[warn] 没装 matplotlib，已跳过波形图", file=sys.stderr)
-        return
+        print('[skip] 未安装 matplotlib，已跳过波形图生成。安装命令：py -3.11 -m pip install -e ".[plot]"',
+              file=sys.stderr)
+        return False
 
     unit_sym, rad_scale = UNITS.get(unit, UNITS["deg"])
     deg_to_unit = rad_scale / (180.0 / math.pi)
@@ -518,6 +519,7 @@ def plot(tx_rows, rx_rows, out_path, *, unit="deg", report=None, dynamics_path=N
 
     if dynamics_path:
         _plot_dynamics(tx_sorted, rx_sorted, errors, dynamics_path, unit_sym, rad_scale, plt, AutoMinorLocator)
+    return True
 
 
 def _plot_dynamics(tx_sorted, rx_sorted, errors, out_path, unit_sym, rad_scale, plt, AutoMinorLocator):
@@ -634,9 +636,13 @@ def selftest(out_dir):
     write_csv(os.path.join(out_dir, "aligned_errors.csv"), build_aligned_error_rows(tx_rows, rx_rows), ALIGNED_FIELDS)
     with open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
-    plot(tx_rows, rx_rows, os.path.join(out_dir, "waveform.png"), report=report,
-         dynamics_path=os.path.join(out_dir, "dynamics.png"))
-    print("[ok] selftest 通过：解码、CRC 识别、量化报告、CSV、绘图链路都正常")
+    plotted = plot(tx_rows, rx_rows, os.path.join(out_dir, "waveform.png"), report=report,
+                   dynamics_path=os.path.join(out_dir, "dynamics.png"))
+    if plotted:
+        print("[ok] selftest 通过：解码、CRC 识别、量化报告、CSV、绘图链路均正常")
+    else:
+        print('[ok] selftest 核心通过（解码、CRC 识别、量化报告、CSV）；'
+              '[skip] 绘图已跳过（缺少 matplotlib，可执行 pip install -e ".[plot]"）')
 
 
 def main(argv=None):

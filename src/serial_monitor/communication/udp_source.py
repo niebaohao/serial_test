@@ -68,8 +68,10 @@ class UdpSource:
         self.detail_last_at = {}
         self.detail_count = {0: 0, 1: 0}
         self.gap_events = deque(maxlen=GAP_LIMIT)
+        self._detail_gap_seq = 0
         self._detail_cache = None
         self._detail_cache_records = -1
+        self._detail_cache_gap_seq = -1
         self._detail_cache_at = 0.0
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
@@ -233,6 +235,7 @@ class UdpSource:
                     # Most recent first for the page; t is the sender timestamp of
                     # the record that ends the gap.
                     self.gap_events.append(dict(t=ns * 1e-9, ms=interval_ms, direction=name))
+                    self._detail_gap_seq += 1
         self.detail_last_ns[direction] = ns
         arrival_now = now if arrival_now is None else arrival_now
         previous_at = self.detail_last_at.get(direction)
@@ -301,8 +304,10 @@ class UdpSource:
         self.detail_last_at.clear()
         self.detail_count = {0: 0, 1: 0}
         self.gap_events.clear()
+        self._detail_gap_seq += 1
         self._detail_cache = None
         self._detail_cache_records = -1
+        self._detail_cache_gap_seq = -1
         self._detail_cache_at = 0.0
 
     # -- recording --------------------------------------------------------
@@ -393,6 +398,7 @@ class UdpSource:
             if include_detail:
                 cache_valid = (
                     self._detail_cache is not None
+                    and self._detail_cache_gap_seq == self._detail_gap_seq
                     and (self._detail_cache_records == self.records
                          or now - self._detail_cache_at < 0.2)
                 )
@@ -412,14 +418,17 @@ class UdpSource:
                     gap_events = list(self.gap_events)
                     detail_capacity = self.detail_capacity
                     records_mark = self.records
+                    gap_seq_mark = self._detail_gap_seq
         if include_detail and interval_copies is not None:
             detail = self._detail_snapshot(interval_copies, arrival_copies,
                                            interval_moments, arrival_moments,
                                            detail_counts, gap_events, detail_capacity)
             with self.lock:
-                self._detail_cache = detail
-                self._detail_cache_records = records_mark
-                self._detail_cache_at = now
+                if self._detail_gap_seq == gap_seq_mark and self.records >= records_mark:
+                    self._detail_cache = detail
+                    self._detail_cache_records = records_mark
+                    self._detail_cache_gap_seq = gap_seq_mark
+                    self._detail_cache_at = now
             data['detail'] = detail
         if recorder is not None:
             data['recorder'] = recorder.snapshot()

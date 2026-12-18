@@ -1,5 +1,5 @@
 'use strict';
-/* Serval 高精度双图波形页：只绘制 Yaw/Pitch 的 TX（下发）与 RX（云台回传）比对。
+/* RM Serial Monitor 高精度双图波形页：只绘制 Yaw/Pitch 的 TX（下发）与 RX（云台回传）比对。
    使用 ?lite=1 紧凑数组增量 SSE 推送 + O(log N) 二分切片 + PlotJuggler 风格主次精密网格、
    精准单位 (° / mrad / rad)、双图联动十字光标与框选缩放。
    Chromium 83（QtWebEngine 5.15）兼容：不使用 AbortSignal.timeout / replaceChildren / .at 等新 API。 */

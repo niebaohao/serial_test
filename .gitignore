@@ -19,6 +19,7 @@ logs/*
 !logs/.gitkeep
 out/
 *.bin
+*.log
 preview.jpg
 *_preview.png
 scope_*.png
@@ -27,10 +28,6 @@ docs/images/
 # Local machine configuration
 configs/connection.yaml
 configs/*.local.yaml
-
-# Local test/debug tooling (kept locally, excluded from GitHub releases)
-tests/
-scripts/run_tests.bat
 
 # OS & editor files
 .vscode/

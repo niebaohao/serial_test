@@ -70,8 +70,8 @@ def main(argv=None):
     push_hz_init = 240 if args.push_hz == 'auto' else args.push_hz
     if args.demo:
         app = Application(demo=True, capacity=capacity, push_hz=push_hz_init)
-        title = 'Serial Monitor · 串口解算台 (Demo)'
-        print('Serial Monitor GUI · Demo mode', flush=True)
+        title = 'RM Serial Monitor · RM 串口监控助手 (Demo)'
+        print('RM Serial Monitor GUI · Demo mode', flush=True)
     else:
         if not 1 <= args.port <= 65535:
             parser.error('--port must be 1..65535')
@@ -89,8 +89,8 @@ def main(argv=None):
         except (OSError, ValueError) as exc:
             print(f'无法监听 UDP {args.host}:{args.port}：{exc}', file=sys.stderr, flush=True)
             return 1
-        title = 'Serial Monitor · Windows 远程串口解算台' if os.name == 'nt' else 'Serial Monitor · 远程串口解算台'
-        print(f'Serial Monitor GUI · UDP {args.host}:{args.port}' + (f' (from {source_ip})' if source_ip else ''), flush=True)
+        title = 'RM Serial Monitor · RM 串口监控助手'
+        print(f'RM Serial Monitor GUI · UDP {args.host}:{args.port}' + (f' (from {source_ip})' if source_ip else ''), flush=True)
 
     try:
         return run_desktop(app, title=title, push_hz=args.push_hz)

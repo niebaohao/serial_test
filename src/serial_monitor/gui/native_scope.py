@@ -87,7 +87,7 @@ def main(argv=None):
         parser.exit(1, f'Cannot bind UDP {args.port}: {exc}\n')
 
     window = QtWidgets.QMainWindow()
-    window.setWindowTitle('Serval Native Scope · 零JSON直连双图示波器')
+    window.setWindowTitle('RM Serial Monitor · 原生双图示波器')
     window.resize(1320, 860)
     central = QtWidgets.QWidget()
     layout = QtWidgets.QVBoxLayout(central)
