@@ -164,6 +164,15 @@ def make_handler(app):
                 except ValueError:
                     return self.respond({'error': '无效游标'}, status=400)
                 return self.respond(app.snapshot(since, lite=qs.get('lite', ['0'])[0] == '1'))
+            if parsed.path == '/api/ekf':
+                qs = parse_qs(parsed.query)
+                try:
+                    since = max(0, int(qs.get('since', ['0'])[0]))
+                    window = float(qs.get('window', ['10'])[0])
+                except ValueError:
+                    return self.respond({'error': '无效参数'}, status=400)
+                axis = qs.get('axis', ['yaw'])[0]
+                return self.respond(app.ekf_snapshot(since, axis=axis, window=window))
             if parsed.path == '/api/latency':
                 return self.respond(app.latency_snapshot())
             if parsed.path == '/api/analysis':
@@ -177,7 +186,7 @@ def make_handler(app):
             if parsed.path == '/api/export.csv':
                 return self.respond(app.store.export(), 'text/csv; charset=utf-8',
                                     extra={'Content-Disposition': 'attachment; filename="serial-monitor-telemetry.csv"'})
-            if parsed.path in ('/', '/index.html', '/app.js', '/native.js', '/style.css'):
+            if parsed.path in ('/', '/index.html', '/app.js', '/native.js', '/ekf.js', '/style.css'):
                 name = 'index.html' if parsed.path == '/' else parsed.path[1:]
                 mime = {'html': 'text/html', 'js': 'text/javascript', 'css': 'text/css'}[name.rsplit('.', 1)[1]]
                 return self.respond(_read_web_asset(name), mime + '; charset=utf-8')
@@ -198,6 +207,8 @@ def make_handler(app):
             path = urlparse(self.path).path
             if path in NATIVE_ACTIONS:
                 return self.native_action(path)
+            if path == '/api/ekf/clear':
+                return self.respond(app.clear_ekf())
             if app.demo:
                 self.close_connection = True
                 return self.respond({'error': '演示模式不载入其他数据'}, status=409)

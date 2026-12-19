@@ -40,6 +40,8 @@ def main(argv=None):
         description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--host', default='0.0.0.0', help='UDP 监听地址')
     parser.add_argument('--port', type=int, default=9871, help='UDP 端口')
+    parser.add_argument('--ekf-port', type=int, default=9870,
+                        help='EKF JSON 诊断 UDP 端口（默认 9870，设为 0 关闭）')
     parser.add_argument('--source-ip', help='仅接受指定 Jetson IPv4')
     parser.add_argument('--push-hz', type=_push_hz_value, default='auto', metavar='{auto|20..240}',
                         help='SSE 推送率（auto 跟随屏幕刷新上限 240 Hz）')
@@ -75,6 +77,8 @@ def main(argv=None):
     else:
         if not 1 <= args.port <= 65535:
             parser.error('--port must be 1..65535')
+        if not 0 <= args.ekf_port <= 65535:
+            parser.error('--ekf-port must be 0..65535')
         source_ip = None
         if args.source_ip:
             try:
@@ -89,6 +93,12 @@ def main(argv=None):
         except (OSError, ValueError) as exc:
             print(f'无法监听 UDP {args.host}:{args.port}：{exc}', file=sys.stderr, flush=True)
             return 1
+        if args.ekf_port:
+            try:
+                app.start_ekf_udp(host=args.host, port=args.ekf_port, source_ip=source_ip)
+            except (OSError, ValueError) as exc:
+                print(f'[warn] 无法监听 EKF UDP {args.host}:{args.ekf_port}（串口监控不受影响）：{exc}',
+                      file=sys.stderr, flush=True)
         title = 'RM Serial Monitor · RM 串口监控助手'
         print(f'RM Serial Monitor GUI · UDP {args.host}:{args.port}' + (f' (from {source_ip})' if source_ip else ''), flush=True)
 

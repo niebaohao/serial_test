@@ -8,7 +8,8 @@
 
 - `RM_VISION_PROJECT`：Linux 视觉仓库根目录的路径（例如 `visual_inspection_B`）。
 - `RM_SERIAL_TARGET`：Windows 接收端的 IPv4 地址。
-- `RM_SERIAL_PORT`：UDP 端口（默认 `9871`）。
+- `RM_SERIAL_PORT`：串口遥测 UDP 端口（默认 `9871`）。
+- `RM_EKF_PORT`：EKF JSON 诊断 UDP 端口（默认 `9870`，设为 `0` 关闭）。
 
 ## 2. 实时遥测（Jetson -> Windows）
 
@@ -51,7 +52,17 @@ py -3 -m serial_monitor --server --demo
 - 自检解码器：`py -3.11 -m serial_monitor decode --selftest`
 - 在无图形界面服务器中回放：`py -3 -m serial_monitor --server --replay path/to/file.bin`
 
-## 5. 需要现场验证的硬件项目
+## 5. EKF 稳定度诊断（3 条线）
+
+在主界面控制栏点击 **「EKF 诊断」** 按钮即可展开面板（默认监听 `9870/UDP`，也可用 `--ekf-port 0` 关闭；`--demo` 模式下自带模拟 EKF 波形）：
+
+1. **转速 $\omega$ 与切板跃迁**：观察匀速段波动标准差，以及红色切板竖线处的尖峰幅值（尖峰过大说明换板逻辑或观测噪声 $R$ 未处理好）。
+2. **预测位置 vs 观测/真实位置**：支持切换 `Yaw / X / Y / Z`，自动给出跟踪 RMSE、估计滞后（$Q$ 偏小易滞后）与高频抖动（$Q$ 偏大或 $R$ 偏小易抖动）。
+3. **跟踪残差与变速收敛**：观察变速后的收敛时间与超调百分比，判断是否出现过冲震荡。
+
+> 实机联调时，`scripts/start_linux.sh` 会自动向视觉进程注入 `SP_PLOTTER_UDP=<Windows IP>:9870`；Windows 防火墙需同时放行 `9871/UDP` 和 `9870/UDP`。
+
+## 6. 需要现场验证的硬件项目
 
 - Jetson/Linux 上的 `aim_bridge` 是否能通过真实的 `/dev/ttyACM*` 串口启动 `standard_mpc` 或 `standard_debug_mpc`。
-- Jetson 到 Windows 的局域网 UDP 实时数据流，以及 FPS 转发功能。
+- Jetson 到 Windows 的局域网 UDP 实时数据流（`9871/UDP` 串口帧、`9870/UDP` EKF JSON）以及 FPS 转发功能。

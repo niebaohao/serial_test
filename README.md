@@ -36,7 +36,7 @@
 
 | 任务 | 命令 |
 |---|---|
-| Windows GUI（实时 UDP） | `py -3.11 -m serial_monitor --port 9871` 或 `scripts\start_gui.bat` |
+| Windows GUI（实时 UDP + EKF 诊断） | `py -3.11 -m serial_monitor --port 9871 --ekf-port 9870` 或 `scripts\start_gui.bat` |
 | Windows GUI（演示数据，无需硬件） | `py -3.11 -m serial_monitor --demo` |
 | 无图形界面 HTTP 服务器（演示） | `py -3 -m serial_monitor --server --demo` |
 | 经典 PyQtGraph 示波器 | `py -3.11 -m serial_monitor --classic --port 9871` |
@@ -52,7 +52,7 @@ rm_serial_monitor/
 │   ├── __main__.py          # 统一 CLI 入口
 │   ├── application.py       # 应用生命周期与模式协调器
 │   ├── core/                # SP 协议、CRC16 校验、内存数据存储
-│   ├── communication/       # UDP 接收器与实时流处理
+│   ├── communication/       # UDP 接收器、实时流处理与 EKF 诊断接收（ekf_source）
 │   ├── storage/             # RMSE .bin 录制/回放与离线解码器
 │   ├── analysis/            # 跟踪误差、阶跃响应、延迟估计
 │   ├── server/              # 提供 web/ 静态资源的嵌入式 HTTP/SSE 后端

@@ -155,3 +155,15 @@ main { max-width: 1360px; margin: 0 auto; padding: 12px 18px 24px; }
   .readouts { grid-template-columns: 1fr; }
   .rates { display: none; }
 }
+
+.ekf-panel {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.ekf-charts { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.ekf-charts .chart canvas { height: 175px; }
+.swatch.ekf-amber { background: var(--amber); margin-left: 10px; }
+.swatch.ekf-jump { background: #ff6b81; margin-left: 10px; }
+.swatch.ekf-err { background: #b794f4; }
+.ekf-warn { color: #ff8a95 !important; }

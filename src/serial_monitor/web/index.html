@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 <script src="/native.js" defer></script>
+<script src="/ekf.js" defer></script>
 </head><body>
 <header>
   <div class="brand"><span class="logo">S</span><div><h1>RM SERIAL <span>MONITOR</span></h1><span class="subtitle">下发 vs 云台回传</span><span id="desktop-badge" class="desktop-badge" hidden>桌面 GUI</span></div></div>
@@ -53,6 +54,7 @@
         <button id="reset-view" type="button" title="恢复自动时间窗口与 Y 轴范围">重置视图</button>
         <button id="pause" type="button">暂停</button>
         <button id="clear" type="button">清空</button>
+        <button id="ekf-toggle" type="button" title="展开/收起 EKF 稳定度诊断（转速 ω、预测 vs 观测/真值、变速收敛）">EKF 诊断</button>
       </div>
     </div>
 
@@ -95,6 +97,77 @@
       <span id="transport">连接中</span>
     </div>
     <p id="error" class="error" hidden></p>
+  </section>
+
+  <section id="ekf-panel" class="panel ekf-panel" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>EKF 稳定度诊断（3 条线）</h2>
+        <p class="hint">1. 转速 ω 与切板竖线（看平稳度与切板尖峰）　2. 预测 vs 观测/真值（看 Q 滞后或 R 抖动）　3. 跟踪残差（看变速收敛与过冲）</p>
+      </div>
+      <div class="controls">
+        <label>位置轴
+          <select id="ekf-axis">
+            <option value="yaw" selected>Yaw (°)</option>
+            <option value="x">X (m)</option>
+            <option value="y">Y (m)</option>
+            <option value="z">Z (m)</option>
+          </select>
+        </label>
+        <label>窗口
+          <select id="ekf-window">
+            <option value="2">2 秒</option>
+            <option value="5">5 秒</option>
+            <option value="10" selected>10 秒</option>
+            <option value="20">20 秒</option>
+          </select>
+        </label>
+        <button id="ekf-pause" type="button">暂停</button>
+        <button id="ekf-clear" type="button">清空</button>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <div class="readout">
+        <label>1. 转速 ω &amp; 切板跃迁</label>
+        <strong id="ekf-omega-now">—</strong>
+        <span>稳态波动 <b id="ekf-omega-std">—</b> · 切板最大尖峰 <b id="ekf-jump-spike">—</b> (<b id="ekf-jump-count">0</b> 次)</span>
+      </div>
+      <div class="readout">
+        <label>2. 预测 vs 观测/真值</label>
+        <strong id="ekf-pos-rmse">—</strong>
+        <span>估计滞后 <b id="ekf-lag-ms">—</b> · 高频抖动 <b id="ekf-jitter">—</b></span>
+      </div>
+      <div class="readout small">
+        <label>3. 变速收敛 &amp; 过冲</label>
+        <strong id="ekf-settle-ms">—</strong>
+        <span>超调 <b id="ekf-overshoot">—</b> · <b id="ekf-source">—</b></span>
+      </div>
+    </div>
+
+    <div class="ekf-charts">
+      <div class="chart">
+        <div class="chart-head">
+          <h3>线 1 · 敌车转速 ω 与切板跃迁</h3>
+          <div class="legend"><i class="swatch rx"></i>ω 估计<i class="swatch ekf-amber"></i>真值 ω（若有）<i class="swatch ekf-jump"></i>切板瞬间</div>
+        </div>
+        <canvas id="ekf-chart-omega"></canvas>
+      </div>
+      <div class="chart">
+        <div class="chart-head">
+          <h3>线 2 · 预测位置 vs 观测/真实位置</h3>
+          <div class="legend"><i class="swatch tx"></i>EKF 预测<i class="swatch rx"></i>观测 / 真值</div>
+        </div>
+        <canvas id="ekf-chart-pos"></canvas>
+      </div>
+      <div class="chart">
+        <div class="chart-head">
+          <h3>线 3 · 预测残差与变速收敛（Pred − Ref）</h3>
+          <div class="legend"><i class="swatch ekf-err"></i>跟踪残差</div>
+        </div>
+        <canvas id="ekf-chart-err"></canvas>
+      </div>
+    </div>
   </section>
 </main>
 </body></html>

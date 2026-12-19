@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .analysis.analysis import response_summary, step_response
 from .analysis.latency import estimate_follow_delay
+from .communication.ekf_source import EkfStore, EkfUdpSource, ekf_demo_loop
 from .communication.udp_source import UdpSource
 from .core.protocol import RX, TX
 from .core.store import Store, demo_loop
@@ -26,7 +27,7 @@ ROOT = _default_root()
 
 
 class Application:
-    def __init__(self, demo=False, udp=None, native=None, push_hz=60, capacity=60000):
+    def __init__(self, demo=False, udp=None, native=None, push_hz=60, capacity=60000, ekf_udp=None):
         try:
             push_hz = float(push_hz)
             if not math.isfinite(push_hz):
@@ -53,10 +54,33 @@ class Application:
         self.latency_cache = None
         self.latency_at = 0.
         self.latency_epoch = -1
+        self.ekf_store = EkfStore('EKF 演示数据' if demo else '等待 EKF UDP (9870)')
+        self.ekf_udp = None
         if demo:
             threading.Thread(target=demo_loop, args=(self.store, self.demo_stop), daemon=True).start()
+            threading.Thread(target=ekf_demo_loop, args=(self.ekf_store, self.demo_stop), daemon=True).start()
         if udp:
             self.start_udp(**udp)
+        if ekf_udp:
+            self.start_ekf_udp(**ekf_udp)
+
+    def start_ekf_udp(self, host='0.0.0.0', port=9870, source_ip=None):
+        with self.lock:
+            if self.ekf_udp is not None:
+                self.ekf_udp.close()
+                self.ekf_udp = None
+            self.ekf_udp = EkfUdpSource(self.ekf_store, host=host, port=int(port), source_ip=source_ip)
+            return self.ekf_udp.snapshot()
+
+    def ekf_snapshot(self, since=0, axis='yaw', window=10.0):
+        data = self.ekf_store.snapshot(since, axis=axis, window=window)
+        data['udp'] = self.ekf_udp.snapshot() if self.ekf_udp is not None else None
+        data['demo'] = self.demo
+        return data
+
+    def clear_ekf(self):
+        self.ekf_store.clear()
+        return {'ok': True}
 
     def record_raw(self, direction, packet, timestamp, crc_ok, **metadata):
         self.store.add_packet(direction, packet, timestamp, crc_ok, **metadata)
@@ -343,3 +367,6 @@ class Application:
     def close(self):
         self.demo_stop.set()
         self.stop()
+        if self.ekf_udp is not None:
+            self.ekf_udp.close()
+            self.ekf_udp = None

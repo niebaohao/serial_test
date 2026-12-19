@@ -33,5 +33,11 @@
 
 ## UDP 传输
 
-- **`SVL1`**：视觉进程通过 `SP_SERIAL_UDP=<ip>:<port>` 流式发送的原始 RMSE 记录载荷。
-- **`SVF1`**：由 `aim_bridge` 转发的轻量级视觉 FPS 数据报。
+- **`SVL1`**（默认 `9871/UDP`）：视觉进程通过 `SP_SERIAL_UDP=<ip>:<port>` 流式发送的原始 RMSE 记录载荷。
+- **`SVF1`**（复用 `9871/UDP`）：由 `aim_bridge` 转发的轻量级视觉 FPS 数据报。
+- **EKF JSON 诊断流**（默认 `9870/UDP`，可选）：与视觉工程 `tools::Plotter` 兼容（通过 `SP_PLOTTER_UDP=<ip>:<port>` 指定接收端），用于传输敌车 EKF 内部状态，不占用物理串口带宽：
+  - `t`：发送端时间（秒）
+  - `w`（可选 `true_w`）：敌车估计转速 $\omega$（rad/s）及仿真真值
+  - `jumped` / `armor_id`：切板跃迁标记与当前匹配装甲板 ID
+  - `pred_x`、`pred_y`、`pred_z`、`pred_yaw`：EKF 预测位姿
+  - `meas_x`、`meas_y`、`meas_z`、`meas_yaw`（可选 `true_*`）：视觉观测或仿真真实位姿

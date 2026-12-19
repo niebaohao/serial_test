@@ -161,6 +161,8 @@ def main(argv=None):
                         help='视觉工程根目录（也可通过 --connection-config 或 RM_VISION_PROJECT 指定）')
     parser.add_argument('--target', default=None, help='Windows 接收端 IPv4')
     parser.add_argument('--port', type=int, default=None, help='UDP 目标端口（默认 9871）')
+    parser.add_argument('--ekf-port', type=int, default=None,
+                        help='EKF Plotter JSON UDP 端口（默认 9870，设为 0 关闭）')
     parser.add_argument('--record', action='store_true', help='同时在 Jetson 录制原始 .bin')
     parser.add_argument('--no-fps', action='store_true', help='关闭视觉 FPS 轻量转发')
     args = parser.parse_args(argv)
@@ -176,6 +178,8 @@ def main(argv=None):
     project_raw = args.project or os.environ.get('RM_VISION_PROJECT') or vision_cfg.get('project_root')
     args.target = args.target or os.environ.get('RM_SERIAL_TARGET') or udp_cfg.get('target_host')
     args.port = args.port if args.port is not None else int(os.environ.get('RM_SERIAL_PORT') or udp_cfg.get('port') or 9871)
+    ekf_raw = args.ekf_port if args.ekf_port is not None else os.environ.get('RM_EKF_PORT', udp_cfg.get('ekf_port', 9870))
+    args.ekf_port = int(ekf_raw) if ekf_raw is not None else 9870
 
     if os.name != 'posix':
         parser.error('请在 Jetson/Linux 上运行 aim_bridge；Windows 请运行 scripts/start_gui.bat')
@@ -221,6 +225,8 @@ def main(argv=None):
                    SP_SERIAL_LOG_DIR=str(log_dir),
                    SP_LOG_LEVEL='info',
                    SP_CONTROL_DEBUG='0')
+        if args.ekf_port:
+            env['SP_PLOTTER_UDP'] = f'{target}:{args.ekf_port}'
         with log.open('xb') as output:
             vision = subprocess.Popen([str(binary), str(config)], cwd=str(root), env=env,
                                       stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
