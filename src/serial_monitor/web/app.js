@@ -60,6 +60,7 @@ let capacity = CAP_DEFAULT;
 let customXRange = null; // { start, end } when zoomed/panned
 let hoverState = null;   // { key, t, yVal }
 let dragBox = null;      // { key, x0, y0, x1, y1, rect }
+let panState = null;     // { key, x0, y0, start, end, lo, hi, hadCustomY, moved }
 
 const CHARTS = [
   { key: 'yaw', title: 'Yaw 偏航角', el: null, canvas: null, ctx: null, meta: null, customY: null, lastBounds: null },
@@ -480,7 +481,7 @@ function updateCrosshairReadout() {
   const bar = $('crosshair-bar');
   if (!bar) return;
   if (!hoverState) {
-    bar.textContent = '十字光标：悬停图表查看精确时刻 TX / RX / 误差 · 左键拖框放大微调细节';
+    bar.textContent = '十字光标：悬停图表查看精确时刻 TX / RX / 误差 · 左键拖动平移 · 右键框选放大 · 滚轮缩放';
     return;
   }
   const spec = unitSpec();
@@ -514,12 +515,55 @@ function bindChartInteraction(chart) {
     const yVal = bounds.hi - (py - bounds.top) / (bounds.bottom - bounds.top) * (bounds.hi - bounds.lo);
     return { t, yVal };
   };
+  canvas.addEventListener('contextmenu', event => {
+    event.preventDefault();
+  });
   canvas.addEventListener('mousedown', event => {
-    if (event.button !== 0 || !chart.lastBounds) return;
+    if (!chart.lastBounds) return;
     const pos = toLocal(event);
     const b = chart.lastBounds;
     if (pos.x < b.left || pos.x > b.right || pos.y < b.top || pos.y > b.bottom) return;
-    dragBox = { key: chart.key, x0: pos.x, y0: pos.y, x1: pos.x, y1: pos.y };
+    if (event.button === 2 || (event.button === 0 && event.shiftKey)) {
+      event.preventDefault();
+      dragBox = { key: chart.key, x0: pos.x, y0: pos.y, x1: pos.x, y1: pos.y };
+    } else if (event.button === 0) {
+      event.preventDefault();
+      panState = {
+        key: chart.key,
+        x0: pos.x,
+        y0: pos.y,
+        start: b.start,
+        end: b.winEnd,
+        lo: b.lo,
+        hi: b.hi,
+        hadCustomY: !!chart.customY,
+        moved: false,
+      };
+      canvas.style.cursor = 'grabbing';
+    }
+  });
+  window.addEventListener('mousemove', event => {
+    if (!panState || panState.key !== chart.key) return;
+    const b = chart.lastBounds;
+    if (!b) return;
+    const pos = toLocal(event);
+    const dx = pos.x - panState.x0;
+    const dy = pos.y - panState.y0;
+    if (!panState.moved && (Math.abs(dx) >= 3 || Math.abs(dy) >= 3)) {
+      panState.moved = true;
+      if (!paused) setPaused(true);
+    }
+    if (panState.moved) {
+      const spanX = panState.end - panState.start;
+      const dt = -dx / Math.max(1, b.right - b.left) * spanX;
+      customXRange = { start: panState.start + dt, end: panState.end + dt };
+      if (panState.hadCustomY || lockY) {
+        const spanY = panState.hi - panState.lo;
+        const dv = dy / Math.max(1, b.bottom - b.top) * spanY;
+        chart.customY = { lo: panState.lo + dv, hi: panState.hi + dv };
+      }
+      requestDraw();
+    }
   });
   canvas.addEventListener('mousemove', event => {
     const b = chart.lastBounds;
@@ -547,6 +591,11 @@ function bindChartInteraction(chart) {
     }
   });
   window.addEventListener('mouseup', () => {
+    if (panState && panState.key === chart.key) {
+      panState = null;
+      canvas.style.cursor = '';
+      requestDraw();
+    }
     if (!dragBox || dragBox.key !== chart.key) return;
     const box = dragBox;
     dragBox = null;
@@ -707,8 +756,28 @@ function updateUi(end, now) {
   setText('status', statusText);
   setText('source', sourceText);
   setText('source-mode', modeText);
-  setText('tx-rate', String(Math.round((data && data.rate && data.rate.tx) || 0)));
-  setText('rx-rate', String(Math.round((data && data.rate && data.rate.rx) || 0)));
+  const txRate = (data && data.rate && data.rate.tx) || 0;
+  const rxRate = (data && data.rate && data.rate.rx) || 0;
+  setText('tx-rate', String(Math.round(txRate)));
+  setText('rx-rate', String(Math.round(rxRate)));
+  const dirBadge = $('data-dir-badge');
+  if (dirBadge) {
+    const hasTx = txRate > 0;
+    const hasRx = rxRate > 0;
+    if (hasTx && hasRx) {
+      dirBadge.textContent = '双向 · 下发 TX + 回传 RX';
+      dirBadge.className = 'dir-badge dir-both';
+    } else if (hasTx) {
+      dirBadge.textContent = '仅下发 TX';
+      dirBadge.className = 'dir-badge dir-tx';
+    } else if (hasRx) {
+      dirBadge.textContent = '仅回传 RX';
+      dirBadge.className = 'dir-badge dir-rx';
+    } else {
+      dirBadge.textContent = '无数据';
+      dirBadge.className = 'dir-badge dir-none';
+    }
+  }
   const dot = $('status-dot');
   if (dot) dot.className = data && data.mode === 'live_udp' ? (udp.age !== null && udp.age > 2 ? 'bad' : 'good') : '';
   try { if (window.ServalNative && window.ServalNative.onSnapshot) window.ServalNative.onSnapshot(data); } catch (error) { /* ignore */ }
@@ -896,6 +965,7 @@ function setPaused(nextPaused) {
     pausedNow = rangeEnd();
   } else {
     pausedTx = pausedRx = null;
+    customXRange = null;
   }
   updatePauseButton();
 }

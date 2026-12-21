@@ -8,7 +8,7 @@
 </head><body>
 <header>
   <div class="brand"><span class="logo">S</span><div><h1>RM SERIAL <span>MONITOR</span></h1><span class="subtitle">下发 vs 云台回传</span><span id="desktop-badge" class="desktop-badge" hidden>桌面 GUI</span></div></div>
-  <div class="conn"><i id="status-dot"></i><span id="status">正在连接</span><span id="source" class="source"></span></div>
+  <div class="conn"><i id="status-dot"></i><span id="status">正在连接</span><span id="source" class="source"></span><span id="data-dir-badge" class="dir-badge dir-none" title="当前数据收发方向标志：无数据 / 仅下发 TX / 仅回传 RX / 双向收发">无数据</span></div>
   <div class="rates">
     <span>视觉 <b id="vision-fps">—</b> FPS</span>
     <span>TX <b id="tx-rate">0</b> Hz</span>
@@ -28,7 +28,7 @@
 <main>
   <section class="panel">
     <div class="panel-head">
-      <div><h2>位置比对波形</h2><p class="hint">蓝色阶梯：实际下发（TX）　绿色实线：云台回传（RX）　左键拖拽框选放大 · 滚轮缩放 · 双击重置</p></div>
+      <div><h2>位置比对波形</h2><p class="hint">蓝色阶梯：实际下发（TX）　绿色实线：云台回传（RX）　左键拖动平移 · 右键框选放大 · 滚轮缩放 · 双击重置</p></div>
       <div class="controls">
         <label>窗口
           <select id="window">
@@ -82,7 +82,7 @@
       <div class="readout small"><label>窗口跟踪统计 &amp; 状态</label><strong id="yaw-value">—</strong><span id="pitch-value">—</span></div>
     </div>
 
-    <div class="crosshair-bar" id="crosshair-bar">十字光标：悬停图表查看精确时刻 TX / RX / 误差 · 左键拖框放大微调细节</div>
+    <div class="crosshair-bar" id="crosshair-bar">十字光标：悬停图表查看精确时刻 TX / RX / 误差 · 左键拖动平移 · 右键框选放大 · 滚轮缩放</div>
 
     <div id="charts" class="charts"></div>
 
